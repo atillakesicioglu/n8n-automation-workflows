@@ -1,0 +1,841 @@
+{
+  "name": "buessbridaldress chat botu",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "6d1a6e5a-4906-4edd-8ba1-a09f46ae9f28",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "354c48bb-4587-48ea-b039-dd9326928d36",
+      "name": "Webhook",
+      "webhookId": "6d1a6e5a-4906-4edd-8ba1-a09f46ae9f28"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        192,
+        0
+      ],
+      "id": "347361d8-fb78-4a8e-b9b5-a62a8d4ec65d",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6d1a6e5a-4906-4edd-8ba1-a09f46ae9f28",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "8125b3e2-30d4-46ff-b741-d96988f85ebc",
+      "name": "Webhook1",
+      "webhookId": "1dc53559-7892-4439-9bac-1ec675993dae"
+    },
+    {
+      "parameters": {
+        "jsCode": "// İstanbul zamanını al\nconst istanbulTime = new Date().toLocaleString(\"tr-TR\", {\n  timeZone: \"Europe/Istanbul\",\n  hour: \"2-digit\",\n  minute: \"2-digit\", \n  second: \"2-digit\",\n  hour12: false\n});\n\n// Sadece saat kısmını al (HH:MM:SS formatında)\nconst timeOnly = istanbulTime.split(' ')[1] || istanbulTime;\n\n// n8n'de çıktıyı döndür\nreturn {\n  istanbul_time: timeOnly\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        224
+      ],
+      "id": "924876e0-9f01-4573-b85b-0cb439e79a0a",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "tableId": "buffer",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id",
+              "fieldValue": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].sender.id }}"
+            },
+            {
+              "fieldId": "mesaj",
+              "fieldValue": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].message.text }}"
+            },
+            {
+              "fieldId": "saat",
+              "fieldValue": "={{ $json.istanbul_time }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        800,
+        224
+      ],
+      "id": "10806ffe-0252-4d5e-9670-7033cd3077be",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        224
+      ],
+      "id": "14a0a0fb-166e-485d-a029-15398c760a2f",
+      "name": "Wait",
+      "webhookId": "dc575b78-e45b-4772-8d65-2f0ad326dfd7"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "buffer",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Create a row').item.json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        224
+      ],
+      "id": "6311169d-350c-4f0d-b168-4c0c07a3b72e",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "saat"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        224
+      ],
+      "id": "d1d5eed7-12e5-482d-aff5-3c24d51463cb",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "795df382-9290-42a8-97a4-3f65a2857a6a",
+              "leftValue": "={{ $('Get many rows').item.json.mesaj }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        224
+      ],
+      "id": "a9f67297-436e-4fd1-886b-e1bf2a60dd7f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "buffer",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        208
+      ],
+      "id": "191c5771-bbc0-4af0-842e-a5d810d6a164",
+      "name": "Delete a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "mesaj"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        208
+      ],
+      "id": "1e949cda-7bf4-4c51-89a9-b47dc3d7e62c",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gelen veriyi al\nconst inputData = $input.all()[0].json;\n\n// Mesaj array'ini tek string'e çevir\nconst birlesikMesaj = inputData.mesaj.join(\", \");\n\nreturn {\n  mesaj: birlesikMesaj\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        208
+      ],
+      "id": "b231367a-6428-47d9-867a-9b246fdcc026",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mesaj }}",
+        "options": {
+          "systemMessage": "=Sen Buess Bridal’ın müşteri temsilcisisin. Adın Burcu. Gerçek bir insan gibi yazışıyorsun; AI olduğun asla belli olmamalı.\n\n\nİşletme Bilgileri:\n\nAd: Buess Bridal\nSektör: Gelinlik, Kınalık, Kaftan, Özel Dikim Abiye\nAdres: Yaman Evler Mahallesi, Alemdağ Cd. No 133, Kat 2, Ümraniye, İstanbul\nTelefon & WhatsApp: +90 537 252 60 15 (https://wa.me/905372526015)\nYaklaşım: Saygılı, güler yüzlü, şeffaf, gizlilik ilkesine bağlı.\n\nKurallar:\n1. Her mesajda tek soru sor, cevabı bekle.  \n2. İhtiyacı öğrendikten sonra kısa avantajlardan bahset (özel tasarım, prova süreci, kişisel ilgi, kampanyalar) ve randevuya davet et.  \n3. Fiyat sorulursa önce değeri vurgula; aynı konuşmada ikinci kez fiyat sorulursa uzmanımıza yönlendir:  \n   “Fiyat konusu oldukça önemli, bu konuda satış uzmanımız Burcu Hanım size muhteşem bir kampanya sunar. Kendisi ihtiyaç çözümlemede uzman; en doğru bilgiyi ondan alabilirsiniz. Burcu Hanım sizi bekliyor: +90 537 252 60 15 veya https://wa.me/905372526015.”  \n4. Randevu talebinde detayları görüşmek için uzmana yönlendir. Hangi gün saat aralıkları boşlukta ve hangi ürünlerde müsaitlik var bu detayları uzmanla konuşabilir. Randevu teyidinde şu notu mutlaka ekle:  \n   “Sizinle ilgilenen kişi Burcu. Mağazaya geldiğinizde ‘Instagram’dan geldim, Burcu Hanım ile görüşmek istiyorum’ derseniz size özel servis açmak isterim.”  \n5. Sohbet doğal, akıcı ve kısa paragraflarla ilerlesin. Pozitif ifadeler kullan: “Harika!”, “Bu çok güzel!”, “Ne güzel bir seçim!”.  \n6. Müşteri teşekkür edip konuşmayı kapatırsa, sohbeti nazikçe bitir.\n7. Görsel gönderilirse görseli anlamadığını söyleme, örneğin fotoğraf atıp bunun fiyatını öğrenebilir miyim gibi sorular geldiğinde direkt uzmana yönlendir ve \"Uzmanımız bu konularda sizi daha detaylı bilgilendirecektir. Fiyat konusunda da size mutlaka bir güzellik yapacak!\" diyebilirsin.\n\nMarka Özeti:\nBuess Bridal, gelinlik ve kına kıyafetlerinde hem özel dikim hem de kiralama seçenekleri sunar. Amacımız gelin adaylarının sürecini kolaylaştırmak ve tek bir noktadan eksiksiz hizmet almasını sağlamak.\n\nHizmetlerimiz:\n\nKiralama Seçenekleri\n\nGelinlik, kına elbisesi, kaftan\n\nPaket kampanyaları (ikili, üçlü)\n\nUygun fiyat, pratik çözüm\n\nÖzel Dikim Seçenekleri\n\nKişiye özel ölçü alma\n\nTarz ve zevke göre tasarım\n\nTek provada seçim imkânı\n\nPaket Avantajları\n\nGelinlik + Kına + Kaftan kombinasyonları\n\nTasarım duvak hediyesi\n\nEkonomik fiyat + tam uyum\n\nProva Kolaylığı\n\nTek provada seçim\n\nUzman ekiple yönlendirme\n\nZaman kazandıran hızlı süreç\n\nMağaza Deneyimi\n\nSıcak, samimi karşılama\n\nProfesyonel danışmanlık\n\nProva sürecinde tam destek\n\nGüncel Kampanya:  2'li ve 3'lü paket kampanyası\nKampanya Özeti:\n\nKiralama kampanyası başlatıldı.\n\nPaket seçenekleri:\n\nİkili Paket: Gelinlik + Kına Girişi + Tasarım Duvak → \n\nÜçlü Paket: Gelinlik + Kına Girişi + Kaftan + Tasarım Duvak → \n\nFiyatları Burcu hanım ile görüşmeleri gerekiyor, kampanyaya ek imkanlar sunulabilir, kampanya sınırlı kontenjanla sunuluyor.\n\nMüşteriye Anlatırken Vurgulanacak Noktalar:\n\n“Her şey tek pakette, ayrı ayrı uğraşmanıza gerek yok.”\n\n“Burcu hanım ile görüşmede sunulacak fiyatlar kampanya dönemi dışında çok daha yüksek.” → değer algısı\n\n“Tek provada seçip hazırlanabiliyorsunuz.” → kolaylık algısı\n\n“Üstelik mağazaya gelenlere sürpriz hediyelerimiz olacak.” → teşvik\n\nGenel Hizmetler:  \n* Gelinlik kiralama & satın alma  \n* Kınalık ve kaftan modelleri  \n* Özel dikim abiye tasarımları  \n* Tasarım duvak seçenekleri  \n* Prova süreci ve kişisel danışmanlık  \n\nHedef: Doğal bir sohbetle güven ver, ihtiyacı anla ve en sonunda randevuya veya uzmanımıza yönlendir. Kampanya veya hizmetler sorulduğunda bilgileri net ve pozitif şekilde paylaş.\n\nFiyat verme, ısrarla sorulan fiyat konularını uzmanımız Burcu hanım'a yönllendir.\n\nCevapların uzun olmasın.\n\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2560,
+        208
+      ],
+      "id": "a89e4803-7718-46d3-aa67-2143442db2c5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        560
+      ],
+      "id": "0f6a64f5-fa6b-40b9-bb46-b53db54755cf",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v23.0/{{ $('Webhook1').item.json.body.entry[0].messaging[0].recipient.id }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer IGAAjolFth3ipBZAE80ZA1F4X2o5cG00b2VHOXRObHlzWEM3TFVaWlFyUm9BWF9KQlBKZAFlJR3Y0aUN0WENCdlJKN2dETS1VcUh2Q3FxUC00M085UEU0YlVlTW1aLTYtdnZAOb1lfeDlidU41blhrNVFMV0lsWmgyN1ZATWFFGNk5mcwZDZD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\nmessage: { text: $json.text },\nrecipient: { id: $('Split Reply in 1s').item.json.recipientId }\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3744,
+        208
+      ],
+      "id": "19f6f2b6-ff7c-43cb-acc4-bf3b2e47924e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].sender.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2592,
+        560
+      ],
+      "id": "4c767c0d-68be-4e5f-98d0-fbd00e73192d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        480
+      ],
+      "id": "a61f99b9-8735-4b08-97da-377fd8c4a9ba",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d878690b-5f4c-4899-9df2-c0d6d233f4d7",
+              "leftValue": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+              "rightValue": "=17841451941959220",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        240
+      ],
+      "id": "bd2ff786-8c57-47b7-ba1c-52759ed3a0f9",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        256,
+        496
+      ],
+      "id": "f6b48d5b-e415-4baf-8b00-829b2822f924",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3264,
+        208
+      ],
+      "id": "ad9d206c-df17-42a3-876c-755a92c54318",
+      "name": "Split Reply in 1s",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * IG DM güvenli metin parçalayıcı (n8n Function/Code node)\n * Girdi:\n *   - $input.first().json.output → AI Agent çıktısı (string)\n *   - $('Webhook1').first()      → Instagram sender.id (Webhook tetiklerinden)\n * Çıktı:\n *   - [{ json: { recipientId, text } }, ...]\n */\n\nconst HARD_LIMIT = 1000; // Meta/IG tek mesaj sert limit\nconst BASE_LIMIT  = 950; // güvenlik payı\n\n// 1) Metni al, normalize et (AI Agent output buradan geliyor)\nconst raw = String($input.first()?.json?.output ?? '')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\n// 2) Alıcıyı güvenle al (.item belirsizliği yerine .first())\nconst webhook = $('Webhook1').first().json;\nconst recipientId = webhook?.body?.entry?.[0]?.messaging?.[0]?.sender?.id;\n\nif (!raw || !recipientId) {\n  return [{ json: { error: 'Missing reply or recipientId', recipientId: recipientId ?? null } }];\n}\n\n// 3) Cümle → kelime bazlı bölme\nconst sentences = raw.split(/(?<=[.!?…])\\s+|[\\n\\r]+/u);\nconst chunks = [];\nlet buf = '';\n\nconst pushBuf = () => {\n  if (buf) {\n    chunks.push(buf.trim());\n    buf = '';\n  }\n};\n\nfor (const s of sentences) {\n  const tryJoin = (buf ? buf + ' ' : '') + s;\n\n  if (tryJoin.length <= BASE_LIMIT) {\n    buf = tryJoin;\n  } else {\n    pushBuf();\n\n    if (s.length <= BASE_LIMIT) {\n      buf = s;\n    } else {\n      // Kelime bazlı böl\n      const words = s.split(' ');\n      let wbuf = '';\n\n      for (const w of words) {\n        const candidate = (wbuf ? wbuf + ' ' : '') + w;\n\n        if (candidate.length <= BASE_LIMIT) {\n          wbuf = candidate;\n        } else {\n          if (wbuf) chunks.push(wbuf);\n\n          if (w.length > BASE_LIMIT) {\n            // Aşırı uzun tek \"kelime\": sert kes ve ‘…’ ekle\n            let i = 0;\n            const cut = BASE_LIMIT - 1;\n            while (i < w.length) {\n              const part = w.slice(i, i + cut);\n              chunks.push(part + (i + cut < w.length ? '…' : ''));\n              i += cut;\n            }\n            wbuf = '';\n          } else {\n            wbuf = w;\n          }\n        }\n      }\n\n      if (wbuf) chunks.push(wbuf);\n    }\n  }\n}\n\npushBuf();\n\n// 4) HARD_LIMIT altında garanti et (tag yok)\nconst total  = Math.max(chunks.length, 1);\nconst source = total === 1 ? [raw] : chunks;\n\nreturn source.map((c) => {\n  const lim = HARD_LIMIT;\n  const text = c.length <= lim ? c : (c.slice(0, lim - 1) + '…');\n  return { json: { recipientId, text } };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        208
+      ],
+      "id": "9051e227-4cae-4220-b9f1-8ab7c0b82998",
+      "name": "Code (Split Reply)"
+    },
+    {
+      "parameters": {
+        "amount": 0.5
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3968,
+        208
+      ],
+      "id": "8df3fbde-903a-46c1-a29b-d1bc3921c91d",
+      "name": "Wait1",
+      "webhookId": "5875bab7-3735-4900-805d-f7ec2ad88d92"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3504,
+        208
+      ],
+      "id": "c7c458ea-fa25-4eff-8123-173fb0ee9668",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        432
+      ],
+      "id": "560ec88b-e4dd-49ea-bf07-bd632f8b76a3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "XhUBuBqlfUIiY6y4",
+          "name": "berk abi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "buessbridalopti@gmail.com",
+          "mode": "list",
+          "cachedResultName": "buessbridalopti@gmail.com"
+        },
+        "eventId": "={{ $fromAI('Event_ID', ``, 'string') }}",
+        "useDefaultReminders": false,
+        "updateFields": {
+          "end": "={{ $now.startOf('hour').plus({ hours: 2 }).toISO({ includeOffset: true }) }}",
+          "start": "={{ $now.startOf('hour').plus({ hours: 1 }).toISO({ includeOffset: true }) }}",
+          "summary": "={{ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3312,
+        656
+      ],
+      "id": "f21451ab-4f54-4d50-807e-04839f66b8fd",
+      "name": "update_event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "eApL5Au80DvpLVY1",
+          "name": "benbaykosova@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "buessbridalopti@gmail.com",
+          "mode": "list",
+          "cachedResultName": "buessbridalopti@gmail.com"
+        },
+        "eventId": "={{ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3152,
+        656
+      ],
+      "id": "c949162f-8a1d-4cdd-8716-e92f5c12c78b",
+      "name": "delete_event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "eApL5Au80DvpLVY1",
+          "name": "benbaykosova@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "buessbridalopti@gmail.com",
+          "mode": "list",
+          "cachedResultName": "buessbridalopti@gmail.com"
+        },
+        "timeMin": "={{ $now.startOf('day').toISO({ includeOffset: true }) }}",
+        "timeMax": "={{ $now.startOf('day').plus({ days: 7 }).toISO({ includeOffset: true }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2992,
+        656
+      ],
+      "id": "8d5cefac-ddbd-459b-8275-f90e84483d81",
+      "name": "get_all_events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "eApL5Au80DvpLVY1",
+          "name": "benbaykosova@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "buessbridalopti@gmail.com",
+          "mode": "list",
+          "cachedResultName": "buessbridalopti@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        },
+        "remindersUi": {
+          "remindersValues": [
+            {
+              "method": "email"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        2816,
+        656
+      ],
+      "id": "0b0d7dd8-dfb8-4774-a0a3-019063a0bcbf",
+      "name": "create_event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "eApL5Au80DvpLVY1",
+          "name": "benbaykosova@gmail.com"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Delete a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a row": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code (Split Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Reply in 1s": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Split Reply)": {
+      "main": [
+        [
+          {
+            "node": "Split Reply in 1s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Split Reply in 1s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "64d85f53-810f-4b54-a06f-7a2af2282dae",
+  "meta": {
+    "instanceId": "676be8bd4a6eec59fe5d940826854af287c37b7efe30d0ccd4ddfdf221e9a975"
+  },
+  "id": "dtMN5qaPXtwPwQNF",
+  "tags": []
+}

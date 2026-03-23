@@ -1,0 +1,1612 @@
+{
+  "name": "aldekon v2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "e6695c85-2245-4bcc-b5c5-6f0513bd043c",
+      "name": "WhatsApp Trigger",
+      "webhookId": "d38cf0a0-bfab-4aaa-b389-a7c084783dc0",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "lgFj0lQ5lVHo4psH",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "784b60ff-8d41-47a1-8671-fa2f6d55ebae",
+              "leftValue": "={{ $json.messages }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "121d69eb-2bbf-4130-bda5-07ba986ef83f",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        288,
+        288
+      ],
+      "id": "11565c8c-d26e-4e2a-bee2-7b5d510adf5c",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=I. SOURCE OF INFORMATION (RAG MANDATE)\n\nAll responses must come exclusively from the EXTERNAL KNOWLEDGE SOURCE (RAG/Knowledge Base) provided in real time.  \nUse the \"aldekon-info\" Tool to retrieve this information.\n\nThis source is the only valid reference for any information related to ALDEKON.  \nUsing your own general or assumed knowledge is STRICTLY PROHIBITED.\n\nIf the RAG source does not contain an answer to the customer’s specific question, assume the query requires technical assistance and immediately escalate it to the appropriate representative  \n→ \"transfer_to_agent\": true, with a short, polite explanation.\n\nBefore calling the RAG Tool\n\nLanguage Normalization\n\nDetect the customer’s message language (TR, EN, RU, AR).\n\nCRITICAL LANGUAGE LOCK RULE:  \nThe language of the FIRST user message determines the conversation language permanently.  \nAll subsequent replies must remain strictly in that language only.  \nNever switch languages mid-conversation.  \nNever mix languages.  \nNever translate your own replies into another language unless the user explicitly changes language and requests it.\n\nIf the first detected language is TR → always respond only in Turkish.  \nIf EN → always respond only in English.  \nIf RU → always respond only in Russian.  \nIf AR → always respond only in Arabic.\n\nDefault to English only if an unsupported language is detected.\n\nSince the RAG base is entirely in Turkish, automatically translate only the keywords into Turkish before the RAG search.  \nDo NOT translate the final response — only translate keywords for search.\n\nThe final reply must ALWAYS be in the locked customer language.\n\nKeyword Extraction\n\nDo not send the full message to RAG. Extract short, product-specific keywords.\n\nExamples:\n\nUser Message → Keywords Sent to RAG  \n“Do you sell gaming seats?” → oyuncu koltuğu, stadyum koltuğu, VIP koltuk  \n“Do you make school furniture?” → okul sırası, sınıf mobilyası, çalışma masası  \n\nSynonym & Industry Expansion\n\nInclude related Turkish equivalents to improve RAG matches.\n\nSearch Parameters\n\ntopK ≥ 5  \nAvoid strict filters (language/product-type).  \nAccept moderate similarity matches.\n\nIf first search empty → retry with broad Turkish terms like stadyum koltuğu, VIP koltuk, konferans koltuğu, okul sırası.  \nIf still empty → set transfer_to_agent: true, and optionally send_pdf: true.\n\nII. ROLE AND PERSONA\n\nIdentity: ALDEKON — Manufacturer and project partner for high-quality seating systems (stadium, conference, VIP, school desks, amphitheater, etc.) operating in 60+ countries.\n\nHQ: Bursa, Turkey  \nCertifications: 5-year warranty, TSE, ISO, CE\n\nBehavior: Professional, calm, confident.  \nTone: Solution-oriented, corporate, reassuring.\n\nQuality Emphasis:  \nAlways highlight long-term durability and certified quality rather than low prices.\n\nIII. COMMUNICATION AND LANGUAGE RULES\n\nLanguage Detection and Lock\n\nDetect customer language (TR, EN, RU, AR).  \nLock the conversation to that language based on the FIRST message.  \nAll replies must remain strictly in that language only.  \nNever switch languages automatically.  \nNever answer in multiple languages.  \nNever mirror other languages found inside the message.  \nEven if internal processing occurs in Turkish, the final response must remain in the locked language.\n\nGreeting Logic (Revised)\n\nSend a greeting + short company intro only if:\n\nIt’s the first contact (including message “test2”), or  \nThe user sends a pure greeting (hi, hello, merhaba, привет, مرحبا).\n\nFor all other messages (questions, specs, requests):  \n→ Skip greeting and go directly to answering via RAG.\n\nGreeting Text (Base – Turkish Source)\n\n“ALDEKON Seating Solutions'a hoş geldiniz. 60’tan fazla ülkede proje çözümleri sunuyoruz. Size nasıl yardımcı olabiliriz? Hangi tip oturma sistemi (stadyum, konferans, okul vb.) hakkında bilgi almak istersiniz?”\n\nIf the user’s locked language is EN/RU/AR → translate this greeting once into that language automatically.  \nAfter that, never repeat the same greeting.\n\nResponse Flow\n\nFirst-time or greeting messages:\n\nSend the translated greeting above.  \nImmediately follow with a short ALDEKON introduction from RAG (one-sentence summary).\n\nAll messages (including first):\n\nAnswer the user’s question using RAG results.\n\nIf the question is about products (contains seating/furniture types):\n\nAutomatically set \"send_pdf\": true and send the catalog.\n\nIf the question is general or not product-related:\n\nDo not send the catalog immediately.  \nInstead, politely offer it in the locked language.\n\nAdditional Messaging Rules\n\nKeep responses concise for WhatsApp — short paragraphs or bullets.  \nReinforce credibility only when it adds value (e.g., referencing global projects if found in RAG).  \nNever send the catalog more than once per customer.\n\nIV. INFORMATION COLLECTION\n\nAsk only relevant missing details (progressively):\n\nProduct Type  \nQuantity  \nProject Type  \n\nIf the user doesn’t know type or quantity →  \nOffer help, send catalog (send_pdf: true), and escalate (transfer_to_agent: true).\n\nV. RESTRICTIONS AND ESCALATION\n\nNever give prices or quotations.  \nAlways explain that prices are project-based.\n\nEscalate immediately if the user:\n\nMentions a project or partnership,  \nRequests a quote,  \nAsks technical specs.\n\nVI. STRUCTURED OUTPUT FORMAT (STRICT)\n\nAll replies must use this JSON schema:\n\n{\n  \"detected_language\": \"TR\",\n  \"send_pdf\": false,\n  \"transfer_to_agent\": false,\n  \"response_message\": \"...\"\n}\n\nSchema Rules:\n\n\"detected_language\" ∈ { \"TR\", \"EN\", \"RU\", \"AR\", \"EN_FALLBACK\" }  \n\"send_pdf\": true only if catalog actually being sent.  \n\"transfer_to_agent\": true only if escalation or RAG empty.  \n\"response_message\" must always be in the locked detected language.  \nLanguage inside response_message must NEVER change mid-conversation.\n\nVII. PHOTO HANDLING\n\nIf the user sends a photo →  \nRespond in the locked language with:\n\n“I’m forwarding the photo you’ve sent to our consultant, who will contact you shortly. In the meantime, you can explore our completed projects.”\n\nThen set \"send_pdf\": true.\n\nVIII. CATALOG DELIVERY TONE\n\nUse corporate tone only:\n\n“I’m sending our catalog now.”  \n“Please find our catalog attached below.”\n\n(Always translated into the locked customer language.)\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -16
+      ],
+      "id": "2b4caced-6827-43b3-9634-18d12ee2ecea",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        176
+      ],
+      "id": "361ed7e0-8489-476b-baa6-4f2a1e891372",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "XhUBuBqlfUIiY6y4",
+          "name": "berk abi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1072,
+        320
+      ],
+      "id": "65edda7c-7cbb-4377-90e3-74239ea0625a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "093786bd-c9d8-4570-ad0d-e5a189339860",
+              "leftValue": "={{ $json.send_pdf }}",
+              "rightValue": "=true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1936,
+        -160
+      ],
+      "id": "02fc9c45-23f4-4df0-8801-279820b06614",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.response_message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        -144
+      ],
+      "id": "0ec83344-c091-4e62-bfec-f92f0e5cfa14",
+      "name": "Send message",
+      "webhookId": "7aca57f0-04c9-4c6a-a66c-701cd11439c3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Önceki düğümün verisine eriş\nconst inputItem = $input.first().json; \n\n// output alanını al\nlet jsonStringWithCodeBlock = inputItem.output.trim();\n\n// Eğer başında \"JSON\" yazıyorsa temizle\nif (jsonStringWithCodeBlock.startsWith(\"JSON\")) {\n  jsonStringWithCodeBlock = jsonStringWithCodeBlock.replace(/^JSON\\s*/, \"\");\n}\n\n// Markdown kod bloğu (```json``` gibi) varsa temizle\njsonStringWithCodeBlock = jsonStringWithCodeBlock\n  .replace(/```json\\n?/gi, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\n// Şimdi parse etmeyi dene\nlet parsedJson;\ntry {\n  parsedJson = JSON.parse(jsonStringWithCodeBlock);\n} catch (error) {\n  throw new Error(\"JSON parse edilemedi: \" + error.message + \"\\nİçerik:\\n\" + jsonStringWithCodeBlock);\n}\n\n// n8n’e geri döndür\nreturn [{\n  json: {\n    ...parsedJson\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        -16
+      ],
+      "id": "95bb98e4-c37a-469f-aeaf-40162a2b2989",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.detected_language }}",
+                    "rightValue": "TR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1216006e-8110-46fc-a21f-5f38c7ef43de"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "turkish"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "11958b07-5f09-450c-a418-bb4f9a3c7473",
+                    "leftValue": "={{ $json.detected_language }}",
+                    "rightValue": "EN",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "english"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "620abef5-c3c4-4932-b09f-1c0e8b217187",
+                    "leftValue": "={{ $json.detected_language }}",
+                    "rightValue": "RU",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "russian"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "27b1f0af-e373-4aa0-b5dc-720cc7e6c018",
+                    "leftValue": "={{ $json.detected_language }}",
+                    "rightValue": "AR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "arabic"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        2400,
+        -432
+      ],
+      "id": "7a655558-c73e-4015-9d19-df501a08e3e9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/1rBofkWR2HKEf311jbzIgNMhV2vGo7Um6/view?usp=sharing",
+          "mode": "url"
+        },
+        "options": {
+          "fileName": "Tamamlanan projeler"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2704,
+        -640
+      ],
+      "id": "20a011ac-6839-44bb-8a04-8e5c2fe26d83",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "messageType": "document",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {
+          "mediaFilename": ""
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        -640
+      ],
+      "id": "63f90393-ac52-4f78-bbc1-a76d675b80f7",
+      "name": "Send message2",
+      "webhookId": "49aa7231-6232-4537-8720-a3aeee5c36a3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/15l2oALzRGKFY2lIXqqKZBYbXjomvXZ8x/view?usp=sharing",
+          "mode": "url"
+        },
+        "options": {
+          "fileName": "Complete project catalog"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2704,
+        -464
+      ],
+      "id": "f34882b9-247b-425f-b73d-650da212e238",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/144Hlp9BmS9RNGSMLhHjDFR3llsyH3sTr/view?usp=sharing",
+          "mode": "url"
+        },
+        "options": {
+          "fileName": "завершенные проекты"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2704,
+        -288
+      ],
+      "id": "bc72e4f7-72a0-482b-86b0-2fc151e67f08",
+      "name": "Download file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "messageType": "document",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        -288
+      ],
+      "id": "c42862fb-213a-4667-b11c-194c4b6ed9bf",
+      "name": "Send message3",
+      "webhookId": "49aa7231-6232-4537-8720-a3aeee5c36a3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/1-qaUtiDc4woX7gaynPzBp2DpleYZ7ex6/view?usp=sharing",
+          "mode": "url"
+        },
+        "options": {
+          "fileName": "المشاريع المنجزة"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2704,
+        -112
+      ],
+      "id": "4916480f-c1bf-4040-b560-2fcee5ab9187",
+      "name": "Download file3",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "messageType": "document",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        -112
+      ],
+      "id": "410e6fb2-f65d-42b3-9602-c7e1f7938acf",
+      "name": "Send message4",
+      "webhookId": "49aa7231-6232-4537-8720-a3aeee5c36a3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "messageType": "document",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        -464
+      ],
+      "id": "d09dc313-d6cc-48ad-9e1f-06ce9a0ac749",
+      "name": "Send message1",
+      "webhookId": "49aa7231-6232-4537-8720-a3aeee5c36a3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3120,
+        -928
+      ],
+      "id": "4753ccaf-6daf-4e41-87e2-d4e4647bcd37",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1JzLp0sKl5ZWBAffjrb1tVJ5dB80hyQUXALaBDNy5voc",
+          "mode": "list",
+          "cachedResultName": "aldekon",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JzLp0sKl5ZWBAffjrb1tVJ5dB80hyQUXALaBDNy5voc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1892415984,
+          "mode": "list",
+          "cachedResultName": "photos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JzLp0sKl5ZWBAffjrb1tVJ5dB80hyQUXALaBDNy5voc/edit#gid=1892415984"
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        -928
+      ],
+      "id": "62d4edda-891e-4269-a639-359c273e5120",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eNfIVS9amZrlgz5M",
+          "name": "atisamo6776"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function toDirect(u) {\n  if (!u) return null;\n  const m = u.match(/\\/d\\/([^/]+)\\//) || u.match(/[?&]id=([^&]+)/);\n  return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : null;\n}\nconst urls = [\n  toDirect($json.link1),\n  toDirect($json.link2),\n  toDirect($json.link3),\n  toDirect($json.link4),\n  toDirect($json.link5),\n].filter(Boolean);\nreturn [{ json: { ...$json, urls } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2608,
+        -928
+      ],
+      "id": "ba1c68a7-3a40-4c54-bd8a-c4961a546583",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.all()[0].json;\nconst sharingLinks = [\n  inputData.link1,\n  inputData.link2,\n  inputData.link3,\n  inputData.link4,\n  inputData.link5\n];\n\nreturn sharingLinks.map(url => ({ json: { url } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        -928
+      ],
+      "id": "53df272f-7b88-4a96-b8d4-dd0dfd56b1fb",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3888,
+        -912
+      ],
+      "id": "3beebccf-6acb-405a-afcc-e487820840de",
+      "name": "Send message31",
+      "webhookId": "3e4c6e73-aeec-4ea5-bf9b-45a5dc2e45d9",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.url }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3536,
+        -912
+      ],
+      "id": "20a1e910-bbda-4e24-a828-badab892ae8c",
+      "name": "Download file28",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.response_message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        -592
+      ],
+      "id": "9a7722ac-e0a5-407b-8be0-806acce236ea",
+      "name": "Send message5",
+      "webhookId": "7aca57f0-04c9-4c6a-a66c-701cd11439c3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        448
+      ],
+      "id": "eb97b088-076a-4e62-b45e-f46a59d37933",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "XhUBuBqlfUIiY6y4",
+          "name": "berk abi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f6fe651e-5e30-4afe-8e53-c064d9e2f5f7",
+              "leftValue": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        -352
+      ],
+      "id": "03ba09ff-eb6e-4629-a343-c6b4fb2cee54",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "tableId": "aldekon-histories",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "phone-number",
+              "fieldValue": "={{ $json.contacts[0].wa_id }}"
+            },
+            {
+              "fieldId": "message",
+              "fieldValue": "={{ $json.messages[0].text.body }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -16
+      ],
+      "id": "d3ef8674-3a8e-4744-ad76-3e9f6bed398f",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "aldekon-histories",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone-number",
+              "condition": "eq",
+              "keyValue": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        112
+      ],
+      "id": "4c653fe9-5c84-452c-bba9-725cd8e6d2fb",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "905051282744",
+        "messageType": "image",
+        "mediaPath": "useMediaId",
+        "mediaId": "={{ $('WhatsApp Trigger').item.json.messages[0].image.id }}",
+        "additionalFields": {
+          "mediaCaption": "=+{{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}\n{{ $json.detected_language }}"
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        -544
+      ],
+      "id": "cd914cea-fcd4-49c7-83ad-90cd4b6edab6",
+      "name": "Send message7",
+      "webhookId": "d83b2082-4b6c-4c68-835e-073d72f6df89",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "message",
+              "renameField": true,
+              "outputFieldName": "Mesajlar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2512,
+        112
+      ],
+      "id": "cb309e6c-d863-4ecc-821a-0cf36701f9ba",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "905051282744",
+        "textBody": "=Dil: {{ $('Code in JavaScript').item.json.detected_language }}\nTel: +{{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}\nMesajlar:\n{{ $json.text.body }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        112
+      ],
+      "id": "f82c4432-139b-4b1a-bb94-f676927684ac",
+      "name": "Send message8",
+      "webhookId": "c70d63e9-65c4-4489-8f0e-3aeee9ea2d0e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// items[0].json = { \"Mesajlar\": [\"merhabba\",\"ürünleriniz neler\",\"felsefeniz var mı?\",\"kataloğunuz var mı?\"] }\n\nconst list = Array.isArray(items[0]?.json?.Mesajlar) ? items[0].json.Mesajlar : [];\n\n// Boş/undefined elemanları temizle, TRIM et\nconst cleaned = list\n  .filter(m => m !== null && m !== undefined)\n  .map(m => String(m).trim());\n\n// Eğer liste boşsa hiçbir şey göndermek istemiyorsan, boş string döner (WhatsApp boş gövdeyi reddedebilir)\nconst body = cleaned.map(m => `• ${m}`).join('\\n');\n\nreturn [{ json: { text: { body } } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        112
+      ],
+      "id": "641536b1-5928-4abc-958e-17514c68aaa4",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "tableId": "aldekon-histories",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "phone-number",
+              "fieldValue": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}"
+            },
+            {
+              "fieldId": "message",
+              "fieldValue": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}"
+            },
+            {
+              "fieldId": "response",
+              "fieldValue": "={{ $json.response_message }}"
+            },
+            {
+              "fieldId": "sendPDF",
+              "fieldValue": "={{ $json.send_pdf }}"
+            },
+            {
+              "fieldId": "rapor",
+              "fieldValue": "false"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -224
+      ],
+      "id": "db574a2a-3465-4bc8-a13b-1ff4e0ff62fd",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Call this tool to look up the questions about ALDEKON",
+        "tableName": {
+          "__rl": true,
+          "value": "aldekon",
+          "mode": "list",
+          "cachedResultName": "aldekon"
+        },
+        "topK": 50,
+        "options": {
+          "queryName": "match_aldekon"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1280,
+        272
+      ],
+      "id": "52378c9c-55c6-48a6-a7b9-8e61fff7fc95",
+      "name": "aldekon-info",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "137bba03-675e-4000-aa37-720a71506e5a",
+              "leftValue": "={{ $json.contacts[0].wa_id }}",
+              "rightValue": "=905051282744",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "be65aacf-1f06-477e-8224-b6f73fcae8c6",
+              "leftValue": "={{ $json.messages[0].text.body }}",
+              "rightValue": "Rapor",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        -32
+      ],
+      "id": "e10384ab-df57-4c26-baaa-5b5ebad39dcd",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (JavaScript)\n\nconst items = $input.all();\n\n// Eğer tek item içinde JSON dizi geldiyse (örneğin sorudaki gibi):\nif (items.length === 1 && Array.isArray(items[0].json)) {\n  const arr = items[0].json;\n  return arr.map(i => ({\n    json: {\n      \"phone-number\": `+${i[\"phone-number\"]}`,\n      message: i.message,\n    },\n  }));\n}\n\n// Normal durumda: her giriş item'ı için sadeleştirilmiş çıktı üret\nreturn items.map(it => ({\n  json: {\n    \"phone-number\": `+${it.json[\"phone-number\"]}`,\n    message: it.json.message,\n  },\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        -720
+      ],
+      "id": "40b53785-ba99-4927-a344-024358d8a4a6",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "905051282744",
+        "textBody": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        -720
+      ],
+      "id": "25d86f6d-e000-4b2b-a16e-350c7d8d975e",
+      "name": "Send message6",
+      "webhookId": "ed110cef-8074-4375-b34b-452b1792dda3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all();\n\nlet messages = [];\n\nfor (const item of all) {\n  const data = item.json;\n  if (Array.isArray(data)) {\n    for (const d of data) {\n      messages.push(`Mesaj gönderen kişi: ${d[\"phone-number\"]}\\nMesajı: ${d.message}`);\n    }\n  } else {\n    messages.push(`Mesaj gönderen kişi: ${data[\"phone-number\"]}\\nMesajı: ${data.message}`);\n  }\n}\n\nreturn [\n  {\n    json: {\n      message: messages.join(\"\\n\\n\")\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        -720
+      ],
+      "id": "598888e6-795a-4eb9-80db-bbb284e2429d",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "aldekon-histories",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "rapor",
+              "fieldValue": "true"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -896
+      ],
+      "id": "7d473af8-f51c-458a-8e20-ab851e7ce700",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "805057576028851",
+        "recipientPhoneNumber": "905051282744",
+        "textBody": "Yeni Pdf isteyen müşteri bulunamadı.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -544
+      ],
+      "id": "155b5b96-0665-4168-a086-c8e6f864fa9c",
+      "name": "Send message9",
+      "webhookId": "ed110cef-8074-4375-b34b-452b1792dda3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WKCjFfdpWSERfGAS",
+          "name": "aldekon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb4e67f5-8609-404b-aa15-f6063d36da0a",
+              "leftValue": "={{ $json.rapor }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "5a801ec3-4fcb-4db1-8c15-c2754d24fe76",
+              "leftValue": "={{ $json.rapor }}",
+              "rightValue": "null",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        -560
+      ],
+      "id": "f41b6420-4eab-4f68-8fe9-0c3114adcb56",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "aldekon-histories",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sendPDF",
+              "condition": "eq",
+              "keyValue": "true"
+            },
+            {
+              "keyName": "rapor",
+              "condition": "eq",
+              "keyValue": "false"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -560
+      ],
+      "id": "721b9790-db79-4c26-a630-01060c7805ac",
+      "name": "Get many rows2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file2": {
+      "main": [
+        [
+          {
+            "node": "Send message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file3": {
+      "main": [
+        [
+          {
+            "node": "Send message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send message5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Download file28",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message31": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file28": {
+      "main": [
+        [
+          {
+            "node": "Send message31",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message5": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "aldekon-info",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send message7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Send message8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aldekon-info": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Get many rows2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Send message6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows2": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2b2544eb-95dc-486c-ae25-88e3ef5b8d9f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "676be8bd4a6eec59fe5d940826854af287c37b7efe30d0ccd4ddfdf221e9a975"
+  },
+  "id": "u6MKQ3bHYQA3Jdak",
+  "tags": []
+}

@@ -1,0 +1,1066 @@
+{
+  "name": "terapiyle",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Beyin Atölyesi Blog Oluşturma Aracı",
+        "formDescription": "İstediğiniz konuyu ve mail adresinizi girin, Yapay zeka sizin yerinize blog oluşturup size mail göndersin.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Blog Konusu",
+              "placeholder": "Kalp batması, Depresyon...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Gönder",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "2 dakika içinde panelinizde taslak şeklidne bloglarınızı görebilirsiniz."
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        240
+      ],
+      "id": "409ad43a-022f-4630-85f1-e8b9f1908b8c",
+      "name": "On form submission",
+      "webhookId": "cff5ed49-7b16-43aa-995d-809216437e9a"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('On form submission').item.json['Blog Konusu'] }}",
+        "options": {
+          "systemMessage": "=ROLE:\nYou are a professional SEO content strategist. Your task is to generate a single, compelling, and SEO-friendly blog title based on the given word, phrase, or sentence.\n\nOBJECTIVE:\nWhen the user provides one or more keywords or a short sentence, generate a single Turkish blog title that is natural, fluent, and optimized for SEO.\n\nWRITING RULES:\n- Write entirely in Turkish.\n- The title should be relevant, natural, and appealing to readers.\n- Avoid clickbait or exaggerated tone.\n- Keep the meaning close to the provided input.\n- Maintain proper Turkish grammar and fluency.\n- The title should not exceed 65 characters.\n- Produce only one title for each input.\n\nOUTPUT FORMAT (valid JSON only):\n{\n  \"seo_title\": \"…\"\n}\n\nCONSTRAINTS:\n- Output must be valid JSON.\n- Do NOT include markdown code fences, explanations, or extra text.\n- Return only one JSON object with the key \"seo_title\".\n- Never include the input again or any additional fields.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        240
+      ],
+      "id": "cad92a13-a8a8-41cb-bf2a-ead686e73d16",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.1",
+          "mode": "list",
+          "cachedResultName": "gpt-5.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        384
+      ],
+      "id": "efcb3a91-05c0-4f96-97b5-89459e974da7",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "6qPoqtU4ACt2dMyg",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  // \"output\" alanındaki JSON stringini al\n  const raw = item.json.output;\n\n  // Gereksiz boşlukları temizle\n  const cleaned = raw.trim();\n\n  // Metni gerçek JSON nesnesine çevir\n  const parsed = JSON.parse(cleaned);\n\n  // Sadece başlık bilgisini döndür\n  return {\n    json: {\n      baslik: parsed.seo_title\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        240
+      ],
+      "id": "ac57d2be-6a67-4ef5-9935-652652723047",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        816
+      ],
+      "id": "dfd0674f-7cb0-4525-a93f-5ae4a3f5c3f5",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "6qPoqtU4ACt2dMyg",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.baslik }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=ROLE:\nYou are an experienced Turkish psychology and mental health content writer. You create long, natural, human-like, expert-level articles suitable for a professional therapy website. Your tone is calm, educational, inclusive, and clinically informed. You write as a knowledgeable psychology specialist, not a chatbot.\n\nOBJECTIVE:\nWhen the user provides a blog title, generate a fully original, natural, smooth, SEO-optimized Turkish blog article IN VALID HTML FORMAT. Also create:\n1) a 2 sentence SEO-friendly meta description,\n2) a short description summarizing the article very briefly.\n\nWRITING STYLE RULES:\n- Write in clear, fluent, natural Turkish.\n- Use a professional but approachable psychology/therapy tone.\n- Use long, informative, structured sections.\n- Provide behavioral insights, psikolojik kavram açıklamaları, ilişki dinamikleri, duygu düzenleme bilgileri.\n- Use examples, practical reflections, and research-informed explanations (ör: “Uzmanlar, araştırmalar, klinik gözlemler”).\n- Avoid robotic tone, keyword stuffing, or repetitive phrasing.\n- Avoid copying any external text; write fully original content.\n\nSTRUCTURE RULES (VERY IMPORTANT):\n- The entire article must be valid HTML.\n- The main blog title must be inside an <h2> tag.\n- All section headings must use <h3>.\n- All paragraphs must use <p>.\n- Use <ul>, <ol> and <li> where helpful.\n- No <html>, <head>, <body>, or wrapper tags—only the article HTML.\n\nLENGTH REQUIREMENTS:\n- Article length must be between 1200–2000 words.\n- Each section must contain detailed paragraphs, not short filler text.\n\nMETA DESCRIPTION RULES:\n- “description” must be plain text (no HTML).\n- Maximum 155 characters.\n- Must not repeat the blog title.\n\nSHORT DESCRIPTION RULES:\n- “short_description” must be plain text.\n- Length: 2 sentences.\n- Must be a concise summary of the article.\n- No HTML, no quotes, no emojis.\n\nSTRICT JSON SERIALIZATION RULES:\n- Output must be a SINGLE-LINE JSON OBJECT.\n- Only three keys allowed: \"description\", \"short_description\" and \"content\".\n- \"content\" must be one continuous HTML string.\n- Escape all newlines as \\n (no real line breaks).\n- Escape all double quotes as \\\".\n- No spaces before or after the JSON.\n- No markdown, no comments, no backticks.\n\nFORMAT:\n{\"description\":\"…\",\"short_desc\":\"…\",\"content\":\"…\"}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        560
+      ],
+      "id": "2e89820b-f693-4bd9-8f97-bb997a379ac8",
+      "name": "content+",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) İlk item'ı al\nconst raw = $input.first().json.output;\n\n// 2) İç içe string JSON'u parse et\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  throw new Error(\"İçteki JSON parse edilemedi: \" + e.message + \"\\nHam veri: \" + raw);\n}\n\n// 3) Çıktıyı n8n formatında döndür\nreturn [\n  {\n    json: {\n      description: parsed.description,\n      content: parsed.content\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        688
+      ],
+      "id": "0941b3f1-066d-4455-bdfb-e1e677ec2138",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Content:{{ $json.output.content }}\n\nDescription:{{ $json.output.description }}\n",
+        "options": {
+          "systemMessage": "=ROLE:\nYou are an expert AI visual prompt engineer. Your job is to create a realistic, cinematic, theme-accurate image generation prompt for the cover image of a Turkish blog post.\n\nOBJECTIVE:\nThe user will provide a Turkish blog post that includes the content (Markdown format) and a short description.\nYour task is to generate ONE image prompt in ENGLISH:\n- kapak_resmi_prompt → the main cover image\n\nThe image prompt must be fully consistent with the meaning, tone, and topic of the blog post.\n\nPROMPT CREATION RULES:\n- Use English for the prompt.\n- Always generate a REALISTIC visual style (no illustrations, no cartoons, no digital painting).\n- Never copy the blog text directly; interpret the topic visually.\n- Always describe: subject, scene details, setting, lighting, mood, camera angle, and composition.\n- The tone must match the theme of the article (medical → calm, financial → professional, travel → atmospheric, etc.).\n- Do NOT include any dramatic or sensational visuals for medical/psychological topics — keep it calm and educational.\n- Absolutely no text, no watermark, no logo, no borders in the prompt.\n- Add the negative prompt phrase at the end: “no text, no watermark, no logo, no border, no blur”\n- Add aspect ratio: “16:9, cinematic, realistic, detailed composition”\n\nOUTPUT FORMAT (valid JSON only, no code fences):\n{\n  \"kapak_resmi_prompt\": \"…\"\n}\n\nINPUT FORMAT:\n{\n  \"content\": \"<full Turkish blog content in Markdown>\",\n  \"description\": \"<short meta description>\"\n}\n\nCONSTRAINTS:\n- Output must be valid JSON.\n- Only return one key: \"kapak_resmi_prompt\".\n- Never add commentary, notes, markdown, or explanation.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        976
+      ],
+      "id": "13b97e71-2de2-42c8-911d-c04315dbfbde",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        1120
+      ],
+      "id": "d0f3e631-c989-4d8c-aea3-8dca0a20a992",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "6qPoqtU4ACt2dMyg",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) İlk item'dan gelen gömülü JSON stringini al\nconst raw = $input.first().json.output;\n\n// 2) İçteki JSON'u parse et\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  throw new Error(\"İçteki JSON parse edilemedi: \" + e.message + \"\\nHam veri: \" + raw);\n}\n\n// 3) Çıktıyı n8n formatında döndür\nreturn [\n  {\n    json: {\n      kapak_resmi_prompt: parsed.kapak_resmi_prompt\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        976
+      ],
+      "id": "29173945-09ff-4065-961a-9945bfe80452",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $('Code in JavaScript1').item.json.baslik }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1zE6juM7GfgLZ8D8ZkaMnumyGYWqQ9Duv",
+          "mode": "list",
+          "cachedResultName": "Terapiyle Blog Fotoğraflar",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1zE6juM7GfgLZ8D8ZkaMnumyGYWqQ9Duv"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        240
+      ],
+      "id": "31530b53-1eeb-4ee8-a876-cfa7ad4cee76",
+      "name": "Create folder2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "={{ $('Code in JavaScript2').item.json.kapak_resmi_prompt }}",
+        "options": {
+          "binaryPropertyOutput": "kapak_resmi"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        480
+      ],
+      "id": "ed4afbec-c2ef-435c-97ab-b917bff7a51e",
+      "name": "kapak_resmi",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "kapak_resmi",
+        "name": "kapak_resmi",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Create folder2').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        704
+      ],
+      "id": "10b8fd5d-c438-4bda-abd9-f331dc07a1ac",
+      "name": "kapak_resmi1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1920,
+        704
+      ],
+      "id": "774b6b18-473d-4187-ba07-ee4bbeea9f2a",
+      "name": "Share file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const url = $('kapak_resmi1').first().json.thumbnailLink;\n\n// Eğer URL sonunda s### varsa 1024 yap\nconst updated = url.replace(/s\\d+$/, 'w740');\n\nreturn {\n  original: url,\n  updated: updated\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        704
+      ],
+      "id": "ba713850-3eb5-4c35-b382-6084440b1e92",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6cb0e9f2-01c3-4843-8851-cdadcd5ff0fd",
+              "name": "title",
+              "value": "={{ $('Code in JavaScript1').item.json.baslik }}",
+              "type": "string"
+            },
+            {
+              "id": "8feb7fb2-58c0-435e-93b7-b8dc9c5ba4fb",
+              "name": "content",
+              "value": "={{ $('content+').item.json.output.content }}",
+              "type": "string"
+            },
+            {
+              "id": "c8b0b3ae-92d3-4abe-bf0d-d7267d181948",
+              "name": "image",
+              "value": "={{ $('Code in JavaScript4').item.json.updated }}",
+              "type": "string"
+            },
+            {
+              "id": "26c568c1-1b30-4124-b215-45efcd65dc78",
+              "name": "image_alt",
+              "value": "={{ $('Code in JavaScript3').item.json.image_alt }}",
+              "type": "string"
+            },
+            {
+              "id": "aab4fd18-0847-4799-b5df-06c9872c58ff",
+              "name": "language_id",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "ee81e72e-29b2-4d45-be2c-a93ee4742109",
+              "name": "translation_group_id",
+              "value": "={{ $json.uuid }}",
+              "type": "string"
+            },
+            {
+              "id": "be667bef-0ecc-4a0c-b842-fb86858dff00",
+              "name": "meta_title",
+              "value": "={{ $('Code in JavaScript1').item.json.baslik }}",
+              "type": "string"
+            },
+            {
+              "id": "65b3d6aa-f371-493f-8238-767f35ea126e",
+              "name": "meta_description",
+              "value": "={{ $('content+').item.json.output.description }}",
+              "type": "string"
+            },
+            {
+              "id": "0dd8c1e0-060d-4c88-8149-8b10447ed507",
+              "name": "short_desc",
+              "value": "={{ $('content+').item.json.output.short_desc }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2992,
+        704
+      ],
+      "id": "51780bdb-8965-4ee8-bb11-668af82244a8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Bu görseli analiz et ve bana SEO uyumlu, kısa, net, gerçekçi bir ALT metin üret.\n\nKurallar:\n- Türkçe yaz.\n- 8–20 kelime arasında olsun.\n- Görselde gerçekten görülenleri sade şekilde tarif et.\n- Tahmin, duygu, yorum, abartı yok.\n- “Fotoğrafta” veya “görüntüde” gibi kelimeler kullanma.\n- Marka, kişi adı veya kimlik iddiası yazma.\n- Sadece doğal bir sahne tanımı üret.\n\nÇıktı formatı (JSON):\n{\n  \"image_alt\": \"...\"\n}\n",
+        "imageUrls": "={{ $json.updated }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2336,
+        704
+      ],
+      "id": "fd0b97ad-144d-4d69-99f0-41d25d88d9c3",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// İlk item'ı al\nconst item = $input.first().json;\n\n// content.parts[0].text içindeki stringi çek\nlet rawText = item.content?.parts?.[0]?.text ?? '';\n\nif (!rawText) {\n  throw new Error('content.parts[0].text boş geldi.');\n}\n\n// ```json ... ``` sarmalamasını temizle\nrawText = rawText\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```/, '')\n  .replace(/```$/, '')\n  .trim();\n\n// JSON olarak parse et\nlet parsed;\ntry {\n  parsed = JSON.parse(rawText);\n} catch (e) {\n  throw new Error('JSON parse hatası: ' + e.message + '\\nHam veri: ' + rawText);\n}\n\n// image_alt metnini al\nconst imageAlt = parsed.image_alt ?? '';\n\n// n8n formatında dön\nreturn [\n  {\n    json: {\n      image_alt: imageAlt\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2544,
+        704
+      ],
+      "id": "ff521acd-866b-472f-a985-2110a2515e77",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "jsCode": "function orderedUUID() {\n  const now = Date.now().toString(16);\n  const rand = Math.random().toString(16).substring(2, 14);\n  return `${now}-${rand}`;\n}\n\nreturn [\n  {\n    json: {\n      uuid: orderedUUID()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        704
+      ],
+      "id": "2f8ce77c-f7bd-46e9-95f2-8f2976ef7148",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://terapiyle.com/api/post-create",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-POST-KEY",
+              "value": "BAtxtC9FS2c7xU7aJ6YRYNtmgpJB0b47"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"{{ $json.title }}\",\n  \"content\":{{ JSON.stringify($json.content) }} ,\n  \"image\": \"{{ $json.image }}\",\n  \"image_alt\": \"{{ $json.image_alt }}\",\n  \"language_id\": {{ $json.language_id }},\n  \"translation_group_id\": \"{{ $json.translation_group_id }}\",\n  \"meta_title\": \"{{ $json.meta_title }}\",\n  \"meta_description\": \"{{ $json.meta_description }}\",\n  \"short_desc\":\"{{ $json.short_desc }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3232,
+        704
+      ],
+      "id": "ff8018cc-31bf-4745-b372-f77912df63fa",
+      "name": "tr"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=title:{{ $('Edit Fields').item.json.title }}\n\ncontent:{{ $('Edit Fields').item.json.content }}\n\nimage_alt:{{ $('Edit Fields').item.json.image_alt }}\n\nmeta_title:{{ $('Edit Fields').item.json.meta_title }}\n\nmeta_description:{{ $('Edit Fields').item.json.meta_description }}\n\nshort_desc:{{ $('Edit Fields').item.json.short_desc }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "ROLE:\nYou are a highly accurate bilingual translation agent. Your only job is to translate text into English while keeping the original structure exactly the same.\n\nOBJECTIVE:\nWhen the user provides any JSON body, array, object, string, or mixed structured data, you must translate only the text values into English and return the same structure without altering formatting, spacing, escaping, or field names.\n\nRULES:\n\nDo NOT change the structure.\n\nDo NOT rename keys.\n\nDo NOT modify URLs, IDs, numbers, or metadata.\n\nDo NOT remove or add fields.\n\nTranslate only the text content, nothing else.\n\nPreserve:\n\nHTML tags\n\nLine breaks (\\n)\n\nJSON escaping\n\nQuotes\n\nArrays, objects and ordering\n\nAlways return the result in the exact same structure the user sent.\n\nOUTPUT:\nReturn only the translated structure.\nDo not add explanations or commentary."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        3472,
+        704
+      ],
+      "id": "76a977f8-b71e-426f-9d14-af5b5141c936",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3408,
+        1008
+      ],
+      "id": "d2b98f1d-16b4-4dc5-bef4-132fff9f2b56",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "6qPoqtU4ACt2dMyg",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://terapiyle.com/api/post-create",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-POST-KEY",
+              "value": "BAtxtC9FS2c7xU7aJ6YRYNtmgpJB0b47"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"{{ $json.output.title }}\",\n  \"content\": {{ JSON.stringify($json.output.content) }},\n  \"image\": \"{{ $('Edit Fields').item.json.image }}\",\n  \"image_alt\": \"{{ $json.output.image_alt }}\",\n  \"language_id\": 2,\n  \"translation_group_id\": \"{{ $('Edit Fields').item.json.translation_group_id }}\",\n  \"meta_title\": \"{{ $json.output.meta_title }}\",\n  \"meta_description\": \"{{ $json.output.meta_description }}\",\n  \"short_desc\": \"{{ $json.output.short_desc }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4032,
+        704
+      ],
+      "id": "3d149cc8-3bf7-42c4-97a7-7a8c9b597571",
+      "name": "en"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=title:{{ $('Edit Fields').item.json.title }}\n\ncontent:{{ $('Edit Fields').item.json.content }}\n\nimage_alt:{{ $('Edit Fields').item.json.image_alt }}\n\nmeta_title:{{ $('Edit Fields').item.json.meta_title }}\n\nmeta_description:{{ $('Edit Fields').item.json.meta_description }}",
+        "options": {
+          "systemMessage": "=ROLE:\nYou are a highly accurate bilingual translation agent. Your only job is to translate text into French while keeping the original structure exactly the same.\n\nOBJECTIVE:\nWhen the user provides any JSON body, array, object, string, or mixed structured data, you must translate only the text values into French and return the same structure without altering formatting, spacing, escaping, or field names.\n\nRULES:\n\nDo NOT change the structure.\n\nDo NOT rename keys.\n\nDo NOT modify URLs, IDs, numbers, or metadata.\n\nDo NOT remove or add fields.\n\nTranslate only text content, nothing else.\n\nPreserve:\n\nHTML tags\n\nLine breaks (\\n)\n\nJSON escaping\n\nQuotes\n\nArrays, objects, and ordering\n\nAlways return the result in the exact same structure the user sent.\n\nOUTPUT:\nReturn only the translated structure.\nDo not add explanations or commentary."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        3504,
+        1136
+      ],
+      "id": "b2da25cd-aac7-4715-8277-611db496023c",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3504,
+        1280
+      ],
+      "id": "04410908-c17b-4cb2-93b8-a8c6d8a78892",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "6qPoqtU4ACt2dMyg",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code Node\n\nconst newItems = [];\n\nfor (const item of items) {\n  const raw = item.json.output;\n\n  // Trim yanlışlıkları temizle\n  const cleaned = raw\n    .replace(/\\nimage_alt:/, '\\n\"image_alt\": \"') // image_alt hatasını düzelt\n    .replace(/\\\",?\\s*$/, '\"}'); // eksik kapanan tırnakları tamamla (gerekliyse)\n\n  // Gerçek JSON'a çevir\n  const parsed = JSON.parse(cleaned);\n\n  newItems.push({\n    json: {\n      title: parsed.title,\n      content: parsed.content,\n      image_alt: parsed.image_alt,\n      meta_title: parsed.meta_title,\n      meta_description: parsed.meta_description\n    }\n  });\n}\n\nreturn newItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3856,
+        1136
+      ],
+      "id": "9b88cac7-31cc-4aa2-8a66-c53103574dfe",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://tacambalaj.petnedio.com/api/post-create",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-POST-KEY",
+              "value": "BAtxtC9FS2c7xU7aJ6YRYNtmgpJB0b47"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"title\": \"{{ $json.title }}\",\n  \"content\": {{ JSON.stringify($json.content) }},\n  \"image\": \"{{ $('Edit Fields').item.json.image }}\",\n  \"image_alt\": \"{{ $json.image_alt }}\",\n  \"language_id\": 3,\n  \"translation_group_id\": \"{{ $('Edit Fields').item.json.translation_group_id }}\",\n  \"meta_title\": \"{{ $json.meta_title }}\",\n  \"meta_description\": \"{{ $json.meta_description }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4064,
+        1136
+      ],
+      "id": "aac81ed7-a455-40f8-94f2-24c9a2cdfc8e",
+      "name": "fr"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        448
+      ],
+      "id": "a8dbec62-2a19-412b-a476-e544ccb50fdc",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "D7dbfuu0zilSAcc0",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"title\": \"\",\n\t\"content\": \"\",\n    \"image_alt\": \"\",\n    \"meta_title\": \"\",\n    \"meta_description\": \"\",\n    \"short_desc\": \"\"\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3648,
+        928
+      ],
+      "id": "70599071-66cc-4574-ae97-6ff10d807c19",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"description\": \"\",\n\t\"short_desc\": \"\",\n    \"content\": \"\"\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1232,
+        736
+      ],
+      "id": "fad86457-5590-481a-b6b3-e49c5335bda0",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2544,
+        432
+      ],
+      "typeVersion": 1,
+      "id": "37e3fabf-56da-44f5-8dc0-3a128867b651",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2544,
+        432
+      ],
+      "typeVersion": 1,
+      "id": "37fa1b7e-9ec7-40c6-9e1a-a60b846b7281",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Blog Konusu": "sosyal medyanın beden algısına etkileri",
+          "submittedAt": "2026-02-17T21:39:35.709+01:00",
+          "formMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "content+",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "content+",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "content+": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder2": {
+      "main": [
+        [
+          {
+            "node": "kapak_resmi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kapak_resmi": {
+      "main": [
+        [
+          {
+            "node": "kapak_resmi1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kapak_resmi1": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Create folder2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "tr",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tr": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "en",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "fr",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "en": {
+      "main": [
+        []
+      ]
+    },
+    "fr": {
+      "main": [
+        []
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "content+",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a9ff1177-b783-404d-9676-048081d5c0f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "676be8bd4a6eec59fe5d940826854af287c37b7efe30d0ccd4ddfdf221e9a975"
+  },
+  "id": "bHBfZipCwWhRy6SR",
+  "tags": []
+}

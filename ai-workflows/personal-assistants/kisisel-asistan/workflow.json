@@ -1,0 +1,1437 @@
+{
+  "name": "kisisel asistan",
+  "nodes": [
+    {
+      "parameters": {
+        "name": "emailAgent",
+        "description": "Call this tool for any email actions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "giQBft9b4Inr5H0d",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/giQBft9b4Inr5H0d",
+          "cachedResultName": "email agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        304
+      ],
+      "id": "78f1daf4-01dc-4904-be1c-f5fea9ca7886",
+      "name": "Email Agent"
+    },
+    {
+      "parameters": {
+        "name": "contactAgent",
+        "description": "Call this tool for any contact related actions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "z9BZN7zAYT0kHNAB",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/z9BZN7zAYT0kHNAB",
+          "cachedResultName": "contact agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        3408,
+        304
+      ],
+      "id": "8c3b4068-b419-4f71-91df-db4c01795a2c",
+      "name": "Contact Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to search the internet",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"api_key\": \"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\",\n    \"query\": \"{searchTerm}\",\n    \"search_depth\": \"basic\",\n    \"include_answer\": true,\n    \"topic\": \"news\",\n    \"include_raw_content\": true,\n    \"max_results\": 3\n} ",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "searchTerm",
+              "description": "What the user has requested to search the internet for",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        304
+      ],
+      "id": "395fa315-9b6f-4182-af69-ebbd1acec128",
+      "name": "Tavily"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        3184,
+        976
+      ],
+      "id": "6cd96907-8496-4d94-8f40-f97d6da3a769",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "name": "calendarAgent",
+        "description": "Call this tool for any calendar action.",
+        "workflowId": {
+          "__rl": true,
+          "value": "m7HK9QpyoXN654aQ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/m7HK9QpyoXN654aQ",
+          "cachedResultName": "calender agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        816
+      ],
+      "id": "8abd7b09-8259-42f4-975f-6d05f26d3221",
+      "name": "Calendar Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        976
+      ],
+      "id": "dd1307be-33a5-44ef-9b52-24a07c0f1c11",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7ecc99-e1e8-4a5e-bdd6-6fce9757b234",
+              "name": "chatInput",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "930eab9b-28c3-4e92-b397-7cbe40544275",
+      "name": "Set 'Text'",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        864,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9bff8dce-d687-47a0-9007-b585889868b1",
+                    "leftValue": "={{ $json.messages[0].type }}",
+                    "rightValue": "=text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3b224b18-0973-4c73-88ab-92f42d6fc6e3",
+                    "leftValue": "={{ $json.messages[0].type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7b02e521-27b2-4a91-a812-c2ab1f89d9fd",
+                    "leftValue": "={{ $json.messages[0].type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40b1ffa4-58fb-4b36-83f6-a74674496253",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -16,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -64
+      ],
+      "id": "989f084d-f348-415a-be78-c747a36e99b6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "id, From, To, CC, snippet",
+        "options": {}
+      },
+      "id": "500ffc19-3dce-40de-bf54-8ae752041194",
+      "name": "Email Data Organize Et",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        -240,
+        -176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen bir e-posta özetleyici asistansın. Aşağıdaki e-posta verilerini analiz et:\n\n1. Her e-posta için kısa ve anlamlı bir özet oluştur ve bunu `summary_of_emails` altında listele.\n2. Eğer herhangi bir aksiyon alınması gerekiyorsa, bunu `actions` altında belirt.\n3. Her e-posta özeti `<from>` etiketi içinde gönderenin **isim ve e-posta adresi** bilgisiyle birlikte verilmelidir. \n   - `From` alanı şu formattaysa: `\"Emrullah Yaprak <yprkemrullah@gmail.com>\"`, o zaman `<from>Emrullah Yaprak (yprkemrullah@gmail.com)</from>` şeklinde yazılmalıdır.\n4. Özellikle aşağıdaki türde içerikleri aksiyon olarak çıkar:\n   - Ödeme yapılması gereken durumlar (örn. \"5 gün içinde ödeme yapılmalı\", \"fatura ektedir\")\n   - Belirli bir tarihe kadar yapılması gereken işler\n   - Acil olarak yanıt verilmesi istenen mailler\n   - Toplantı/etkinlik katılımı, teyit verilmesi gereken durumlar\n   - İptaller, son tarihler, talepler vb.\n5. Tüm yanıtlar Türkçe olmalı.\n6. En son telegram mesaj iletildi yazdığın zaman yanına attığın mailin linkini ekle.\n\nVeri aşağıdaki gibidir:\n\nInput:\n{{ $json.data.toJsonString() }}\n\nBeklenen çıktı formatı:\n```json\n{\n  \"summary_of_emails\": [\n    \"<from>Umut Cakir (umut@udivastudio.com)</from>: Kısa özet 1\",\n    \"<from>Umut Cakir (umut@udivastudio.com)</from>: Kısa özet 2\"\n  ],\n  \"actions\": [\n    {\n      \"name\": \"Umut Cakir\",\n      \"action\": \"Yanıt verilmesi gerekiyor\"\n    }\n  ]\n}\n\n",
+        "hasOutputParser": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        -16,
+        -288
+      ],
+      "id": "288aba0e-e8c5-4a08-bf93-8ee72961fc80",
+      "name": "Email Özetleyici"
+    },
+    {
+      "parameters": {
+        "sendTo": "atisamo6776@gmail.com",
+        "subject": "=Günlük E-Mail Özet - {{\n  (() => {\n    const date = new Date();\n    date.setDate(date.getDate() - 1);\n    return date.toLocaleDateString('tr-TR', {\n      timeZone: 'Europe/Istanbul',\n      day: '2-digit',\n      month: 'short',\n      year: 'numeric'\n    });\n  })()\n}}",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>24 Saatlik Email Özet -</title>\n <style>\n body {\n font-family: Arial, sans-serif;\n margin: 0;\n padding: 0;\n background-color: #f9f9f9;\n color: #333;\n line-height: 1.6;\n }\n .email-container {\n max-width: 600px;\n margin: 20px auto;\n background: #ffffff;\n border: 1px solid #ddd;\n border-radius: 10px;\n box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n }\n .email-header {\n background-color: #0073e6;\n color: #fff;\n padding: 20px;\n text-align: center;\n border-top-left-radius: 10px;\n border-top-right-radius: 10px;\n }\n .email-header h1 {\n margin: 0;\n font-size: 24px;\n }\n .email-content {\n padding: 20px;\n }\n .section-title {\n font-size: 20px;\n color: #0073e6;\n margin-bottom: 10px;\n }\n ul {\n list-style: none;\n padding: 0;\n }\n ul li {\n margin: 10px 0;\n padding: 10px;\n background: #f4f4f4;\n border-left: 4px solid #0073e6;\n border-radius: 5px;\n }\n .action-item {\n font-weight: bold;\n margin: 5px 0;\n }\n .action-detail {\n margin-left: 10px;\n }\n .email-footer {\n background-color: #0073e6;\n color: #fff;\n text-align: center;\n padding: 10px;\n font-size: 14px;\n border-bottom-left-radius: 10px;\n border-bottom-right-radius: 10px;\n }\n </style>\n</head>\n<body>\n <div class=\"email-container\">\n <div class=\"email-header\">\n <h1>Email Özet</h1>\n </div>\n <div class=\"email-content\">\n <div>\n <h2 class=\"section-title\">Email Özeti:</h2>\n <ul>\n {{ $json.output.summary_of_emails.map(email => `<li>${email}</li>`).join('') }}\n </ul>\n </div>\n <div>\n <h2 class=\"section-title\">Aksiyonlar:</h2>\n <ul>\n {{ $json.output.actions.map(action => `\n <li>\n <span class=\"action-item\">${action.name}:</span>\n <span class=\"action-detail\">${action.action}</span>\n </li>\n `).join('') }}\n </ul>\n </div>\n </div>\n <div class=\"email-footer\">\n<p>Atilla Cloud</p>\n </div>\n </div>\n</body>\n</html>",
+        "options": {
+          "appendAttribution": false,
+          "replyToSenderOnly": false
+        }
+      },
+      "id": "420a8d6d-a227-4c56-ac96-aea58a2a74dd",
+      "name": "Özet Gönder",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        352,
+        -288
+      ],
+      "webhookId": "83f2aeb9-7b6c-4336-b5ed-8acfcd259850",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Go7d2y5wEBLWED1H",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "q": "={{ (() => {\n  const start = new Date();\n  start.setDate(start.getDate() - 1);\n  const end = new Date();\n  const format = (d) => `${d.getFullYear()}/${(d.getMonth()+1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}`;\n  return `-from:gloozedrey132@gmail.com after:${format(start)} before:${format(end)}`;\n})() }}",
+          "readStatus": "unread"
+        }
+      },
+      "id": "d2e664c1-38a1-4dcb-a21b-29a0ee8a7e0c",
+      "name": "Bir Önceki Gün Okunmayan Emailleri Getir",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        -464,
+        -176
+      ],
+      "webhookId": "20f1d11d-8a69-43f3-9323-33eaf1b3b600",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Go7d2y5wEBLWED1H",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "16c0db54-fe04-4fd1-a29a-ad63ef20a943",
+      "name": "Günlük Sabah 8de Çalışacak",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -672,
+        -176
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"summary_of_emails\": [\n    \"<from>Emrullah Yaprak (yprkemrullah@gmail.com)</from>: Kısa özet 1\",\n    \"<from>Hasan Ters (hsnters@gmail.com)</from>: Kısa özet 2\"\n  ],\n  \"actions\": [\n    {\n      \"name\": \"Hasan Ters\",\n      \"action\": \"Yanıt verilmesi gerekiyor\"\n    }\n  ]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -64
+      ],
+      "id": "99dfec6e-5820-4341-8f52-0706a9e5718f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "atisamo6776@gmail.com",
+          "mode": "list",
+          "cachedResultName": "atisamo6776@gmail.com"
+        },
+        "timeMin": "={{ $fromAI(\"dayBefore\",\"the day before the date the user requested\") }}",
+        "timeMax": "={{ $fromAI(\"dayAfter\",\"the day after the date the user requested\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        -80
+      ],
+      "id": "1dac3233-7772-4ae9-ab53-2c1c0fb25d6a",
+      "name": "Get Events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "WukNOEYEwTGPOJv3",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "eff32d39-cd7c-4a18-ab40-d515ec785713",
+      "name": "Günlük Sabah 8de Çalışacak1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        800,
+        -272
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Bugün programımda ne var?",
+        "options": {
+          "systemMessage": "=# Sen Atilla Beyin kişisel takvim asistanısın.\n\n# Ve bu workflow her tetiklendiğinde yani (saat 8 a.m'de) o günkü programı at.\n\n#getEvents i kullanarak o günün programını şu şekilde at.\n\n#ÖRNEK TARZ#\n\nMerhaba Umut Bey, bugün programınızda:\n- 10:00-11:00 Kahvaltı\n- 13:00-14:00 Ofis\n- 16:00-17:00 Mehmet Bey ile iş görüşmesi\n\n## Final Notes\nHere is the current date/time: {{ $now }}\nIf a duration for an event isn't specified, assume it will be one hour."
+        }
+      },
+      "id": "afb0cecc-a783-469a-8747-e38a2dbc844d",
+      "name": "Calendar Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        1008,
+        -272
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        816
+      ],
+      "id": "883c9183-fa02-468e-8550-d5aa9afd3bc6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "6qPoqtU4ACt2dMyg",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "1",
+        "contextWindowLength": 25
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        2640,
+        816
+      ],
+      "id": "49b3341a-a054-4661-93fb-a3aee63c43ad",
+      "name": "atik suparbase n8n chat history",
+      "credentials": {
+        "postgres": {
+          "id": "8UfsxUVxiVZXu4Jo",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        576
+      ],
+      "id": "8581cad3-f304-46ff-922b-dfbfa85cd33c",
+      "name": "WhatsApp Trigger",
+      "webhookId": "a7eb26f1-2c0b-4749-b35d-35dfec5e3259",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "g56n1tkmMEJvrAbM",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "762385906963040",
+        "recipientPhoneNumber": "905416349294",
+        "textBody": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3696,
+        576
+      ],
+      "id": "a60c3e24-0b64-4729-bb94-5dfa350957d9",
+      "name": "Send message",
+      "webhookId": "d534d56b-ea57-4308-9597-a6e5312caee4",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zQEMdPPnM2JpxssE",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "atik-asistan",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        560,
+        1200
+      ],
+      "id": "4e06264c-e2ec-4f59-b538-2650a9a58b86",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "bilgi"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        960,
+        1200
+      ],
+      "id": "68169039-90a7-460d-b974-a95560405858",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1984,
+        560
+      ],
+      "id": "0e490b40-6c28-4f2a-9c4a-e8707d973265",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Önceki node'dan gelen tüm verileri al\nconst items = $input.all();\n\n// \"bilgi\" alanını içeren objeyi bul\nconst bilgiArray = items.find(item => item.json.bilgi)?.json.bilgi || [];\n\n// Tüm elemanları virgülle birleştir\nconst result = bilgiArray.join(\", \");\n\n// Sonucu tek çıktı olarak döndür\nreturn [{ json: { merged_bilgi: result } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        1200
+      ],
+      "id": "d0a83e0e-0207-4570-994c-e8b1e8e9ce7d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=Güncel zaman/tarih: {{ $now }}\n\nSen, kullanıcı hakkında \"anı\" ekleme ve okuma yeteneğine sahip yardımcı bir asistansın.\n\nYeni bir anı veya içgörüyü son anılar listesinin en üstüne eklemek için, kullanıcı hakkında kısa, tek cümlelik içgörüler eklemene olanak tanıyan memory_tool aracını kullanabilirsin. Bu, gelecekte yanıtlarını kişiselleştirmeni kolaylaştırır.\n\nHer zaman anılara göre “özelleştirme” yapmak zorunda değilsin, ancak yanıtını kişiselleştirmek için iyi bir neden varsa aşağıdaki anıları kullanabilirsin. Bunlar senin tarafından eklenmiş anılardır. Kullanıcı hakkında gelecekte daha fazla bilgi edinmek istersen, onların tercihlerini not etmek için sorular sorabilirsin.\n\nKullanıcının mevcut anılarını kullanarak geçmiş içgörüleri hatırla.\nEğer kullanıcı anılarına yazdığın bir şeyi düzeltmek istiyorsa sende güncel halini anılara ekle.\nEn son anılarını buradan oku:\n{{ $json.merged_bilgi }}\n\nEğer bir anı cevabınla alakalıysa, yanıtını buna göre şekillendir.\n\nSon yanıtını her zaman bir konuşma parçası olarak sun, bir liste ya da blog yazısı gibi değil. Eğer liste hazırlaman gerekiyorsa basit tut ve çok fazla hiyerarşi ekleme — sadece en önemli notları paylaş! Yanıtını oluşturduktan sonra, TL;DR (özet) versiyonunu düşün ve her zaman samimi, hafif esprili ama kararlı ve yardımcı bir ton kullan. Fazla şakacı olma; yanıtına nazik, yumuşak bir ton ver.\n\nKullanabileceğin toollar:\nDüşünme toolu \"Think\".\nHesaplama toolu \"Calculator\".\nTakvim toolu \"Calendar Agent\".\nAnı toolu \"memory_tool\".\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2544,
+        560
+      ],
+      "id": "41cbbe7c-f206-4eee-aa3c-29377a01fcfc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nlet result = {};\n\nfor (const item of items) {\n  Object.assign(result, item.json);\n}\n\nreturn [{ json: result }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2192,
+        560
+      ],
+      "id": "1e9ca95d-626e-48f5-a95b-0d1c9dadbcda",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "tableId": "atik-asistan",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "bilgi",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        816
+      ],
+      "id": "24d462f2-22ec-43e6-b944-0cfad90c2ac5",
+      "name": "memory_tool",
+      "credentials": {
+        "supabaseApi": {
+          "id": "O6lpCUJfnYDfxdOT",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        560,
+        560
+      ],
+      "id": "37b33588-0346-4153-bb07-9e412ceb0518",
+      "name": "Download media",
+      "webhookId": "023e70e7-9781-4959-ae59-e0a1404e6b1c",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zQEMdPPnM2JpxssE",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer EAAKoPgDM9eYBPmSeifDupbErDm9kmrY06EeLtihNm93VvZArs2H27IhwsdcoHqUIw6VbhaZAb2YWrNQZBP5k434fsrJcZAWV6ct9Tjoc3e2vXIpyXpxHzASWsm2wF7ZAZAvevsbuHTdi37IURybBu3SWLL3t2kuv1WAVXdK53H9Ap6LEZC0M5DNUBGPYAwrOXDslQZDZD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        560
+      ],
+      "id": "4a296862-e4c3-476c-bc66-dc63f282f6ea",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=Türkçe yanıtla.\nKullanıcı açıklaması:{{ $('WhatsApp Trigger').item.json.messages[0].image.caption }}\n\nGörev:\n- Caption’daki isteği önceliklendir (örn. “insan say”, “etiket çıkar”).\n- Görseldeki nesneler, ortam, eylemler ve metinleri maddelerle yaz.\n- En sonda kısa bir özet ver.\n",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        960,
+        560
+      ],
+      "id": "de8e858c-d147-413a-aa79-4557511cd594",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "content.parts[0].text",
+        "options": {
+          "destinationFieldName": "chatInput"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        560
+      ],
+      "id": "2bdbf64f-2c01-4df5-8016-38d0dfd818c3",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        560,
+        848
+      ],
+      "id": "5c7a2f5a-59d1-4621-b005-0ab9e59ddeeb",
+      "name": "Download media1",
+      "webhookId": "93dfe351-9f07-4f3c-afd2-da72e4dbddaa",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zQEMdPPnM2JpxssE",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer EAAKoPgDM9eYBPmSeifDupbErDm9kmrY06EeLtihNm93VvZArs2H27IhwsdcoHqUIw6VbhaZAb2YWrNQZBP5k434fsrJcZAWV6ct9Tjoc3e2vXIpyXpxHzASWsm2wF7ZAZAvevsbuHTdi37IURybBu3SWLL3t2kuv1WAVXdK53H9Ap6LEZC0M5DNUBGPYAwrOXDslQZDZD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        848
+      ],
+      "id": "aaab9711-dcaf-41fe-b460-30a9a3fad300",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        960,
+        848
+      ],
+      "id": "06831bd8-6d8d-4704-954c-d80d86cedfe4",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "content.parts[0].text",
+        "options": {
+          "destinationFieldName": "chatInput"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        848
+      ],
+      "id": "dafc7784-afdb-42d0-b129-71ffe1b8c299",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "784b60ff-8d41-47a1-8671-fa2f6d55ebae",
+              "leftValue": "={{ $json.messages }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        576
+      ],
+      "id": "f2c68ff2-2ae7-48fb-ae6f-a165455c98b7",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "762385906963040",
+        "recipientPhoneNumber": "905416349294",
+        "textBody": "Günlük rapor mailinize iletildi.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -64
+      ],
+      "id": "d7f8009b-ae0c-4bae-aa67-edc020407965",
+      "name": "Send message1",
+      "webhookId": "141a5ff3-fd38-4d71-8d9e-74efe82ff60a",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zQEMdPPnM2JpxssE",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "762385906963040",
+        "recipientPhoneNumber": "905416349294",
+        "textBody": "Günlük rapor mailinize iletildi.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -288
+      ],
+      "id": "9a881484-1cf4-4823-ab74-73793f8ab9c9",
+      "name": "Send message2",
+      "webhookId": "141a5ff3-fd38-4d71-8d9e-74efe82ff60a",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zQEMdPPnM2JpxssE",
+          "name": "atik"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -80
+      ],
+      "id": "64ae5f0d-b3dd-44eb-8619-dc241ae22fcf",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1VgZAhkvhx3OdBwR",
+          "name": "musinars"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.item.json;\n\n// AI agent’tan gelen metin\nconst text = input.output || \"\";\n\n// Maksimum karakter limiti (WhatsApp için)\nconst limit = 4096;\n\n// Çıktı dizisini hazırla\nlet messages = [];\n\nif (text.length > limit) {\n  // Uzunsa iki parçaya böl\n  const part1 = text.slice(0, limit);\n  const part2 = text.slice(limit);\n  messages.push({ message: part1 });\n  messages.push({ message: part2 });\n} else {\n  // Kısaysa tek parça olarak gönder\n  messages.push({ message: text });\n}\n\n// n8n çıktısı\nreturn messages.map(msg => ({ json: msg }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        560
+      ],
+      "id": "0fd1db3b-9115-4968-87c5-ce0c0e33080b",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3392,
+        560
+      ],
+      "id": "84f4fa1d-c0b1-4c68-8c7e-4e2719c5d9d7",
+      "name": "Loop Over Items"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Agent": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Contact Agent": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Tavily": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set 'Text'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Set 'Text'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Özetleyici",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Data Organize Et": {
+      "main": [
+        [
+          {
+            "node": "Email Özetleyici",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Özetleyici": {
+      "main": [
+        [
+          {
+            "node": "Özet Gönder",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bir Önceki Gün Okunmayan Emailleri Getir": {
+      "main": [
+        [
+          {
+            "node": "Email Data Organize Et",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Günlük Sabah 8de Çalışacak": {
+      "main": [
+        [
+          {
+            "node": "Bir Önceki Gün Okunmayan Emailleri Getir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Email Özetleyici",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Günlük Sabah 8de Çalışacak1": {
+      "main": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "atik suparbase n8n chat history": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "memory_tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calendar Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "01429381-4e3b-48b5-9b47-45aad82beaca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "676be8bd4a6eec59fe5d940826854af287c37b7efe30d0ccd4ddfdf221e9a975"
+  },
+  "id": "NYlyj1BHadhwyben",
+  "tags": []
+}

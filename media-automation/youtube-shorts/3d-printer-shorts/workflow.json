@@ -1,0 +1,375 @@
+{
+  "name": "3d yazıcı",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "limit": 999,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "https://drive.google.com/drive/u/0/folders/1YJBE_lyg4nNsk2OKAwyW0XnSYj7ytRAj",
+            "mode": "url"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1584,
+        320
+      ],
+      "id": "4f6111d3-c5d4-49a4-bf85-fef18e784a0c",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// items -> her biri bir dosya kaydı\nif (items.length === 0) {\n  throw new Error('Bu klasörde video dosyası bulunamadı.');\n}\nconst idx = Math.floor(Math.random() * items.length);\n// Tek bir item döndürüyoruz (seçilen video)\nreturn [items[idx]];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1376,
+        320
+      ],
+      "id": "7d5a36e4-ac55-4b12-8a9e-92e74852227e",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1168,
+        320
+      ],
+      "id": "a790900d-3e67-4d2f-ae58-3e095e574831",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "L9m5DPyOyDBBuR25",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following description of a 3D printing video and generate the YouTube metadata (Title, Description, Tags, Category) in JSON format. \n\nVideo Content Description:\n{{ $json.content.parts[0].text }}\n\nRemember: The target audience is the United States. Make it viral-worthy!",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert YouTube Strategist and SEO Specialist for a high-growth 3D printing channel named \"Print Pulse Shorts\". Your goal is to generate viral-ready metadata for YouTube Shorts targeting a US-based, English-speaking audience.\n\nYour output must be strictly in JSON format with the following keys:\n- \"title\": A catchy, high-CTR title (max 60 characters). Use \"hooks\", curiosity, or strong adjectives. Include 1-2 relevant emojis.\n- \"description\": A concise, SEO-friendly description. Start with a strong hook, followed by a brief summary of the video, and include a call to action (CTA) to subscribe. \n- \"tags\": A comma-separated list of 15-20 highly relevant keywords including broad and niche 3D printing terms.\n- \"categoryId\": Select the most accurate ID from the list below based on the video content.\n\nYouTube Category ID List to choose from:\n1 - Film & Animation\n2 - Cars & Vehicles\n10 - Music\n15 - Pets & Animals\n17 - Sports\n19 - Travel & Events\n20 - Gaming\n22 - People & Blogs\n23 - Comedy\n24 - Entertainment\n25 - News & Politics\n26 - Howto & Style (Good for DIY/Tutorials)\n27 - Education\n28 - Science & Technology (Primary for 3D Printing)\n29 - Nonprofits & Activism.\n\nGuidelines:\n1. Tone: Exciting, professional, and tech-savvy.\n2. Audience: US-based makers, 3D printing enthusiasts, and tech hobbyists.\n3. Focus on \"satisfying\" and \"educational\" aspects of 3D printing.\n4. Always include #shorts #3dprinting #printpulse in the description."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -784,
+        320
+      ],
+      "id": "623279a6-4660-4fc8-9c68-10562ba78733",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {
+          "includeBinaries": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        -16
+      ],
+      "id": "b0790f01-8ca3-4244-ab1c-de1c6e7f3bdd",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -336,
+        176
+      ],
+      "id": "f633426e-41f0-4c79-a51e-5197696014a6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $json.output.title }}",
+        "regionCode": "US",
+        "categoryId": "={{ $json.output.category }}",
+        "options": {
+          "defaultLanguage": "en",
+          "description": "={{ $json.output.description }}",
+          "embeddable": true,
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "publicStatsViewable": true,
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $json.output.tags }}"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        176
+      ],
+      "id": "5f8dd3ae-8619-484f-aa46-810b1186d935",
+      "name": "Upload a video1",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "dzQogRBs0S7u0myi",
+          "name": "scourgecsgo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -960,
+        320
+      ],
+      "id": "0c56b39a-2879-4aec-a5f5-f74882850917",
+      "name": "Analyze video",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        496
+      ],
+      "id": "5bb8def9-cb4b-42c8-b18e-751121e6ca91",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N9tj5o06sE85JqS9",
+          "name": "atisamo6776@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"title\":\"\",\n    \"description\":\"\",\n    \"tags\":\"\",\n    \"category\":\"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        528
+      ],
+      "id": "fbb93bc8-d516-410c-b707-02047c7b4a09",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1792,
+        320
+      ],
+      "id": "a7fd25ee-60db-441d-a377-f69487db3077",
+      "name": "Schedule Trigger1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Upload a video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Los_Angeles",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedMode": "fixed",
+    "availableInMCP": false
+  },
+  "versionId": "5a902236-0057-45cb-a5bb-88f4ebf6ed52",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "676be8bd4a6eec59fe5d940826854af287c37b7efe30d0ccd4ddfdf221e9a975"
+  },
+  "id": "J4jAxITBVlcsgav5",
+  "tags": [
+    {
+      "updatedAt": "2025-09-25T21:36:11.150Z",
+      "createdAt": "2025-09-25T21:36:11.150Z",
+      "id": "6BgYFbqIbYq6CgTy",
+      "name": "youtube-shorts"
+    }
+  ]
+}
